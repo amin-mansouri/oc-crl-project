@@ -28,7 +28,9 @@ sup { line-height: 0; }
 .masthead nav a { text-decoration: none; }
 .masthead nav a:hover { text-decoration: underline; }
 
-.hero { padding: clamp(2.45rem, 5vw, 4.4rem) 0 clamp(2.3rem, 4vw, 3.5rem); text-align: center; }
+.hero { padding: clamp(1.9rem, 3.7vw, 3.3rem) 0 clamp(2.3rem, 4vw, 3.5rem); text-align: center; }
+.conference-mark { display: grid; place-items: center; width: fit-content; min-height: 3.1rem; margin: 0 auto .65rem; }
+.conference-mark img { max-height: 3.5rem; object-fit: contain; }
 .venue { color: var(--mila); font-size: .78rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .75rem; }
 h1, h2 { font-family: var(--serif); font-weight: 500; line-height: 1.12; }
 h1 { max-width: 27ch; font-size: clamp(2.25rem, 5.85vw, 3.55rem); letter-spacing: -.028em; margin: 0 auto 1.25rem; text-wrap: balance; }
