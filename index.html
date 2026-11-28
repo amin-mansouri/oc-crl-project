@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Disentangling object properties from sparse perturbations. The ICLR 2024 paper, method, experiments, and code.">
+  <meta property="og:title" content="Object-centric architectures enable efficient causal representation learning">
+  <meta property="og:description" content="Disentangling object properties from sparse perturbations. ICLR 2024.">
+  <meta property="og:image" content="https://amin-mansouri.github.io/oc-crl-project/assets/mila-social.png">
+  <meta property="og:image:alt" content="Mila — Quebec AI Institute">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://amin-mansouri.github.io/oc-crl-project/">
+  <link rel="icon" type="image/png" href="assets/mila-icon.png">
+  <link rel="apple-touch-icon" href="assets/mila-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <title>Object-centric architectures enable efficient causal representation learning | ICLR 2024</title>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell">
+      <a class="logo" href="https://mila.quebec/en"><img src="assets/mila-logo.svg" width="69" height="20" alt="Mila"></a>
+      <nav aria-label="On this page"><a href="#motivation">Motivation</a><a href="#method">Method</a><a href="#results">Results</a><a href="#citation">Citation</a></nav>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <header class="hero">
+      <p class="venue">International Conference on Learning Representations · 2024</p>
+      <h1>Object-centric architectures enable efficient causal representation learning</h1>
+      <p class="authors">
+        <span><a href="https://amin-mansouri.github.io/">Amin Mansouri</a><sup>1</sup>,</span>
+        <span>Jason Hartford<sup>2</sup>,</span>
+        <span>Yan Zhang<sup>3</sup>,</span>
+        <span>Yoshua Bengio<sup>1,4,5</sup></span>
+      </p>
+      <p class="affiliations">
+        <span><sup>1</sup> Mila – Quebec AI Institute</span> · <span><sup>2</sup> Valence Labs</span> · <span><sup>3</sup> Samsung SAIT AI Lab, Montreal</span><br>
+        <span><sup>4</sup> Université de Montréal</span> · <span><sup>5</sup> CIFAR</span>
+      </p>
+      <nav class="actions" aria-label="Research resources">
+        <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/0396ca5a4c628936609aa819bfbca916-Paper-Conference.pdf">Paper</a>
+        <a href="https://github.com/amin-mansouri/OC-CRL">Code</a>
+      </nav>
+    </header>
+
+    <article>
+      <section id="motivation" class="opening">
+        <h2>Why object identity matters</h2>
+        <p>Causal representation learning seeks variables that explain how observations change. If a perturbation moves an object in an image, we would like the learned position of that object to change while its other properties, and the representations of the other objects, stay stable. This requires knowing which object in the second image corresponds to the one in the first.</p>
+        <p>Many identifiability results model image formation as an injective map from an ordered vector of latents to pixels. A scene with interchangeable objects violates that assumption. For a scene <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mo stretchy="false">{</mo><msub><mi>z</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">Z=\{z_1,\ldots,z_k\}</annotation></semantics></math></span>, the renderer <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi></mrow><annotation encoding="application/x-tex">g</annotation></semantics></math></span> sees the same set under any ordering <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>π</mi></mrow><annotation encoding="application/x-tex">\pi</annotation></semantics></math></span>.</p>
+        <div class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>g</mi><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>z</mi><mrow><mi>π</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>z</mi><mrow><mi>π</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></msub><mo fence="true" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mo>=</mo><mi>g</mi><mo stretchy="false">(</mo><msub><mi>z</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="1em"/><mo stretchy="false">(</mo><mi>π</mi><mo>∈</mo><msub><mi mathvariant="fraktur">S</mi><mi>k</mi></msub><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">g\bigl(z_{\pi(1)},\ldots,z_{\pi(k)}\bigr)=g(z_1,\ldots,z_k),\quad(\pi\in\mathfrak{S}_k).</annotation></semantics></math></span></div>
+        <p>The problem persists across observations. Following a continuous change in the image can force any fixed assignment of object identities to vector positions to swap discontinuously. The representation should therefore permit objects to exchange order, and the learning objective should establish correspondence between observations.</p>
+        <figure>
+          <div class="plate"><a class="figure-link" href="assets/responsibility.pdf" aria-label="Open the original object identity figure as a PDF"><img src="assets/object-identity.png" width="2200" height="803" alt="Four identical blue spheres are arranged symmetrically. Rotating the scene by 90 degrees yields the same pixels, though the identities have cycled."></a></div>
+          <figcaption><strong>The object identity problem.</strong> A quarter turn preserves the rendered image while cycling the four latent object identities (paper Figure 2). <a href="assets/responsibility.pdf">Original figure (PDF)</a></figcaption>
+        </figure>
+      </section>
+
+      <section id="method">
+        <h2>Learning properties within object slots</h2>
+        <p>We first train a <strong>SA-MESH</strong> autoencoder to decompose each image into slots. A shared decoder reconstructs the scene from its slots, and shared projection heads map each slot <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">s_i</annotation></semantics></math></span> to a low-dimensional property vector <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>z</mi><mo>^</mo></mover><mi>i</mi></msub><mo>=</mo><mi>p</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat z_i=p(s_i)</annotation></semantics></math></span>. Sharing these heads lets an observation of one object’s movement inform the position coordinate used for every object.</p>
+        <p>Each training pair <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><msup><mi>x</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(x,x&#x27;)</annotation></semantics></math></span> differs in one property of one object. Since the slots can change order, we compare possible correspondences. Given a candidate one-sparse offset <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi></mrow><annotation encoding="application/x-tex">\delta</annotation></semantics></math></span>, the sparse matching loss selects the before-and-after slots whose projected difference best fits that offset.</p>
+        <div class="equation" tabindex="0"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">L</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">h</mi></mrow></msub><mo>=</mo><munder><mrow><mi>min</mi><mo>⁡</mo></mrow><mrow><mi>i</mi><mo separator="true">,</mo><mi>j</mi></mrow></munder><msubsup><mrow><mo fence="true">∥</mo><mi>p</mi><mo stretchy="false">(</mo><msubsup><mi>s</mi><mi>j</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo stretchy="false">)</mo><mo>−</mo><mi>p</mi><mo stretchy="false">(</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>δ</mi><mo fence="true">∥</mo></mrow><mn>2</mn><mn>2</mn></msubsup><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\mathcal{L}_{\mathrm{match}}=\min_{i,j}\left\|p(s&#x27;_j)-p(s_i)-\delta\right\|_2^2.</annotation></semantics></math></span></div>
+        <p>We fine-tune the encoder, decoder, and property heads by minimizing an image reconstruction loss together with the matching loss. For unknown perturbation magnitudes, the implementation uses fixed-size steps. It can use the supplied changed coordinate or search across candidate coordinates, depending on the experimental setting.</p>
+        <div class="theorem">
+          <p><strong>Why sharing reduces the required perturbations.</strong> For <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span> objects with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span> shared properties, the paper compares <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi></mrow><annotation encoding="application/x-tex">d</annotation></semantics></math></span> independent directions for an object-wise encoder with <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">kd</annotation></semantics></math></span> for an injective ordered encoder. The argument assumes an object-wise partition, shared encoding, and the regularity conditions in Appendix A. The resulting property coordinates are identifiable up to a permutation, a scale, and an offset. The comparison counts directions in latent space.</p>
+        </div>
+      </section>
+
+      <section id="results">
+        <h2>Experiments</h2>
+        <p>The experiments compare 2D and 3D scenes containing two to four objects. We score coordinate recovery with the mean correlation coefficient (MCC) after aligning learned and true coordinates. A linear readout gives a separate measure of recovery up to an affine transformation.</p>
+        <figure>
+          <div class="plate plate--comparison">
+            <img class="scene" src="assets/balls.png" width="1024" height="1024" loading="lazy" alt="Four circles on a white background, including two identical blue circles.">
+            <a href="assets/mcc.pdf" class="figure-link" aria-label="Open the original MCC plot as a PDF"><img src="assets/object-count-mcc.png" width="1800" height="1138" loading="lazy" alt="The ResNet on interchangeable objects drops sharply in position MCC from one to four objects. The slot-based method and injective ResNet stay near one."></a>
+          </div>
+          <figcaption><strong>Position recovery under object permutations.</strong> The ordered ResNet works when the renderer gives objects a consistent identifier. With interchangeable objects, its score declines as object count rises. The slot-based encoder recovers positions in the same interchangeable-object setting (paper Figure 1). <a href="assets/mcc.pdf">Original plot (PDF)</a></figcaption>
+        </figure>
+
+        <h3>Recovering multiple properties in 2D and 3D</h3>
+        <p>Moving beyond position also tests whether the model can separate geometric variables from appearance. On the four-object task with five target properties, joint training substantially improves over random projection and PCA on reconstruction-only slots.</p>
+        <div class="table-scroll">
+          <table aria-label="MCC for five target properties with four objects">
+            <thead><tr><th scope="col">Method</th><th scope="col" class="metric">2D MCC</th><th scope="col" class="metric">3D MCC</th></tr></thead>
+            <tbody>
+              <tr class="focus"><th scope="row">OC-CRL</th><td>0.94 ± 0.01</td><td>0.92 ± 0.02</td></tr>
+              <tr><th scope="row">Slot Attention + PCA</th><td>0.84</td><td>0.78</td></tr>
+              <tr><th scope="row">Slot Attention + random projection</th><td>0.50</td><td>0.46</td></tr>
+              <tr><th scope="row">ResNet, injective control</th><td>0.90 ± 0.01</td><td>—</td></tr>
+              <tr><th scope="row">ResNet, interchangeable objects</th><td>0.27 ± 0.01</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Targets are position along two axes, color, size, and rotation. Tables 1 and 3 of the paper. OC-CRL uses three seeds. Reconstruction-only slot baselines use one run per setting.</p>
+        <figure>
+          <div class="plate plate--pair">
+            <img src="assets/scene-before.png" width="256" height="256" loading="lazy" alt="Original synthetic 3D scene with four objects.">
+            <img src="assets/scene-perturbations.png" width="256" height="256" loading="lazy" alt="A synthetic 3D scene illustrating changes in object position, shape, size, color and rotation.">
+          </div>
+          <figcaption><strong>3D perturbations.</strong> The illustration shows several changes together. Each pair in the main experiments changes one property of one object (paper Figure 3).</figcaption>
+        </figure>
+
+        <h3>Training sample efficiency</h3>
+        <p>For four 2D objects and four target properties, the object-centric model approached perfect linear disentanglement with 100 training pairs. The injective ResNet reached a similar score around 10,000 pairs. This comparison measures training-set size on one controlled task.</p>
+        <figure>
+          <div class="plate" style="--figure-width: 35rem"><img src="assets/sample_efficiency.png" width="1064" height="726" loading="lazy" alt="Linear disentanglement versus training pairs. The slot model is near one at 100 pairs, and the injective ResNet approaches it at 10,000."></div>
+          <figcaption><strong>Training-set size sweep.</strong> Four 2D objects with position, color, and shape as targets (paper Figure 7).</figcaption>
+        </figure>
+      </section>
+
+      <section id="citation">
+        <h2>Citation</h2>
+        <pre><code>@inproceedings{mansouri2024objectcentric,
+  title = {Object-centric architectures enable efficient causal representation learning},
+  author = {Mansouri, Amin and Hartford, Jason and Zhang, Yan and Bengio, Yoshua},
+  booktitle = {International Conference on Learning Representations},
+  year = {2024},
+  url = {https://arxiv.org/abs/2310.19054}
+}</code></pre>
+      </section>
+    </article>
+  </main>
+  <footer class="footer"><div class="shell">Figures from the authors’ ICLR 2024 paper. <a href="https://amin-mansouri.github.io/#research">Amin Mansouri’s research</a></div></footer>
+</body>
+</html>
