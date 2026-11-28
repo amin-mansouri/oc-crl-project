@@ -73,7 +73,7 @@
         <p>The experiments compare 2D and 3D scenes containing two to four objects. We score coordinate recovery with the mean correlation coefficient (MCC) after aligning learned and true coordinates. A linear readout gives a separate measure of recovery up to an affine transformation.</p>
         <figure>
           <div class="plate plate--comparison">
-            <img class="scene" src="assets/balls.png" width="1024" height="1024" loading="lazy" alt="Four circles on a white background, including two identical blue circles.">
+            <img class="scene" src="assets/permutation-scene.png" width="760" height="648" loading="lazy" alt="Four circles on a white background, including two identical blue circles.">
             <a href="assets/mcc.pdf" class="figure-link" aria-label="Open the original MCC plot as a PDF"><img src="assets/object-count-mcc.png" width="1800" height="1138" loading="lazy" alt="The ResNet on interchangeable objects drops sharply in position MCC from one to four objects. The slot-based method and injective ResNet stay near one."></a>
           </div>
           <figcaption><strong>Position recovery under object permutations.</strong> The ordered ResNet works when the renderer gives objects a consistent identifier. With interchangeable objects, its score declines as object count rises. The slot-based encoder recovers positions in the same interchangeable-object setting (paper Figure 1). <a href="assets/mcc.pdf">Original plot (PDF)</a></figcaption>
