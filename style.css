@@ -86,8 +86,6 @@ td, .metric { text-align: right; font-variant-numeric: tabular-nums; white-space
 tbody th { font-weight: 620; }
 tbody .focus { color: var(--plum); font-weight: 800; }
 pre { margin: 0; padding: .85rem 1rem; border: 1px solid var(--rule); background: #fff; font: .83rem/1.58 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-.footer { border-top: 1px solid var(--rule); }
-.footer .shell { padding: 1.25rem 0 1.75rem; color: var(--muted); font-size: .83rem; }
 
 @media (max-width: 52rem) {
   .shell { width: min(75rem, 100% - 2.6rem); }
