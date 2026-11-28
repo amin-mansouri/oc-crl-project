@@ -50,7 +50,9 @@ h3 { margin: 1.65em 0 .45em; font-size: 1.08rem; line-height: 1.3; }
 section > :last-child { margin-bottom: 0; }
 .opening { font-size: 1.06rem; }
 .equation { margin: 1.1rem 0 1.25rem; padding: .7rem .8rem; background: var(--wash); border-left: 2px solid var(--mila); overflow-x: auto; }
-.equation math { margin: .12rem auto; font-size: 1.12em; }
+.katex { font-size: 1.08em; }
+.equation .katex-display { margin: .15rem 0; }
+.equation .katex { font-size: 1.12em; }
 .theorem { border-left: 2px solid var(--line); margin: 1.2rem 0; padding: .02rem 0 .02rem 1rem; }
 .theorem p { margin-bottom: .65rem; }
 .theorem p:last-child { margin-bottom: 0; }
@@ -80,6 +82,8 @@ pre { padding: .85rem 1rem; margin: 0; border: 1px solid var(--line); background
   .masthead nav { gap: .3rem .75rem; font-size: .77rem; }
   .authors { font-size: .94rem; }
   .affiliations { font-size: .78rem; }
+  .equation { padding-inline: .45rem; }
+  .equation .katex { font-size: 1em; }
   .plate { padding: .65rem; }
   .plate--comparison { grid-template-columns: 1fr; gap: .5rem; }
   .plate--comparison .scene { width: min(42%, 8.5rem); }
